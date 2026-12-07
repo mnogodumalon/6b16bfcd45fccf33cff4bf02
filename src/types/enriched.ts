@@ -1,0 +1,6 @@
+import type { Buchungen } from './app';
+
+export type EnrichedBuchungen = Buchungen & {
+  zimmerName: string;
+  zusatzleistungenName: string;
+};

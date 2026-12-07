@@ -1,0 +1,31 @@
+{
+  "ZimmerDialog.tsx": {
+    "zimmernummer": "z. B. 101",
+    "etage": "z. B. 2",
+    "anzahl_betten": "z. B. 2",
+    "max_personen": "z. B. 4",
+    "preis_pro_nacht": "z. B. 89,00",
+    "beschreibung": "Besonderheiten des Zimmers"
+  },
+  "ZusatzleistungenDialog.tsx": {
+    "bezeichnung": "z. B. Frühstücksbuffet",
+    "beschreibung": "Was ist enthalten?",
+    "preis": "z. B. 12,50"
+  },
+  "BuchungenDialog.tsx": {
+    "gast_vorname": "z. B. Anna",
+    "gast_nachname": "z. B. Müller",
+    "gast_email": "z. B. anna@beispiel.de",
+    "strasse": "z. B. Hauptstraße",
+    "hausnummer": "z. B. 12a",
+    "plz": "z. B. 10115",
+    "ort": "z. B. Berlin",
+    "anreise": "Wann reist der Gast an?",
+    "abreise": "Wann reist der Gast ab?",
+    "anzahl_erwachsene": "z. B. 2",
+    "anzahl_kinder": "z. B. 0",
+    "zimmer": "Welches Zimmer?",
+    "zusatzleistungen": "Welche Zusatzleistungen?",
+    "wuensche": "Wünsche des Gastes"
+  }
+}

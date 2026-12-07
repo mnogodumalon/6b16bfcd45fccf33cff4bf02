@@ -1,0 +1,386 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Ich baue eine Hotelverwaltung mit den Zimmern, den Zusatzleistungen und den Buchungen. Gäste buchen ohne Anmeldung über eine öffentliche Seite: Sie wählen Zeitraum, Zimmer und Zusatzleistungen und tragen ihre Daten ein. Neue Anfragen bekommen automatisch den Status „Angefragt“. Das Hotelteam bestätigt Buchungen, checkt Gäste ein und aus und storniert bei Bedarf. Auf der Übersicht sieht das Team Anreisen, Abreisen und offene Anfragen.",
+    "outside_users": [
+      {
+        "who": "Gäste",
+        "does": "senden eine Buchungsanfrage mit Zeitraum, Zimmer, Zusatzleistungen und Kontaktdaten"
+      }
+    ],
+    "roles": [
+      "Rezeption",
+      "Hotelleitung"
+    ],
+    "main_tasks": [
+      "Buchungsanfragen prüfen und bestätigen",
+      "Gäste einchecken und auschecken",
+      "Buchungen stornieren",
+      "Zimmer und Zusatzleistungen pflegen"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Rezeption",
+        "role": "standard",
+        "apps": [
+          "buchungen",
+          "zimmer",
+          "zusatzleistungen"
+        ]
+      },
+      {
+        "persona": "Hotelleitung",
+        "role": "administrator",
+        "apps": [
+          "buchungen",
+          "zimmer",
+          "zusatzleistungen"
+        ]
+      }
+    ],
+    "wish_kind": "plain",
+    "wish_signals": []
+  },
+  "flows": [
+    {
+      "slug": "buchung-bestaetigen",
+      "label": {
+        "de": "Buchung bestätigen",
+        "en": "Confirm booking"
+      },
+      "description": "Die Rezeption prüft eine offene Anfrage und bestätigt sie. Dabei wird geprüft, dass das Zimmer im Zeitraum nicht doppelt belegt ist.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:bestaetigt"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `buchung-bestaetigen` — Buchung bestätigen\nDie Rezeption prüft eine offene Anfrage und bestätigt sie. Dabei wird geprüft, dass das Zimmer im Zeitraum nicht doppelt belegt ist.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungBestaetigenFlow } from '@/lib/journey/flows/BuchungBestaetigen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Offene Buchungsanfrage auswählen\n2. Zimmer, Zeitraum und Gästezahl prüfen\n3. Buchung bestätigen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `status`: fixed value `bestaetigt` — set it in the plan step's values, never ask\n\n## Reads\n- `buchungen` columns gast_vorname, gast_nachname, anreise, abreise, zimmer, anzahl_erwachsene, anzahl_kinder, status\n\n## Checks BEFORE the write (block the submit with the message when they fail) — pass them as the hook's `check` option (fresh reads; return the message that refuses, or null): never call useJourneySubmit yourself\n- no_overlap (from=`buchungen.anreise`, to=`buchungen.abreise`, resource=`buchungen.zimmer`, status=`buchungen.status`, free=`storniert,ausgecheckt`) — message: „Das Zimmer ist im gewählten Zeitraum schon belegt.“\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Bestätigen“ sets status=bestaetigt; „Stornieren“ sets status=storniert\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Bestätigung zurücknehmen“ sets status=angefragt\n- shows: `buchungen.status`, `buchungen.anreise`, `buchungen.abreise`\n- next flows to offer: `gast-einchecken`\n\n## Never write these — another flow or a tool owns them\n"
+    },
+    {
+      "slug": "gast-einchecken",
+      "label": {
+        "de": "Gast einchecken",
+        "en": "Check in guest"
+      },
+      "description": "Die Rezeption checkt einen Gast mit bestätigter Buchung bei Anreise ein.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:eingecheckt"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `gast-einchecken` — Gast einchecken\nDie Rezeption checkt einen Gast mit bestätigter Buchung bei Anreise ein.\n\n## Your hook — import it, never rebuild what it owns\n`import { useGastEincheckenFlow } from '@/lib/journey/flows/GastEinchecken';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Bestätigte Buchung mit Anreise heute auswählen\n2. Gastdaten und Zimmer prüfen\n3. Einchecken\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `status`: fixed value `eingecheckt` — set it in the plan step's values, never ask\n\n## Reads\n- `buchungen` columns gast_vorname, gast_nachname, anreise, abreise, zimmer, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Einchecken zurücknehmen“ sets status=bestaetigt\n- shows: `buchungen.status`, `buchungen.zimmer`\n- next flows to offer: `gast-auschecken`\n\n## Never write these — another flow or a tool owns them\n"
+    },
+    {
+      "slug": "gast-auschecken",
+      "label": {
+        "de": "Gast auschecken",
+        "en": "Check out guest"
+      },
+      "description": "Die Rezeption checkt einen eingecheckten Gast bei Abreise aus.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "status": "fixed:ausgecheckt"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `gast-auschecken` — Gast auschecken\nDie Rezeption checkt einen eingecheckten Gast bei Abreise aus.\n\n## Your hook — import it, never rebuild what it owns\n`import { useGastAuscheckenFlow } from '@/lib/journey/flows/GastAuschecken';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Eingecheckte Buchung auswählen\n2. Auschecken\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `status`: fixed value `ausgecheckt` — set it in the plan step's values, never ask\n\n## Reads\n- `buchungen` columns gast_vorname, gast_nachname, abreise, zimmer, status\n\n## Success page\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Auschecken zurücknehmen“ sets status=eingecheckt\n- shows: `buchungen.status`\n\n## Never write these — another flow or a tool owns them\n"
+    }
+  ],
+  "public_pages": [
+    {
+      "slug": "zimmer-buchen",
+      "purpose": "Gäste wählen Anreise, Abreise und ein buchbares Zimmer, wählen Zusatzleistungen, tragen ihre Kontaktdaten und Gästezahl ein und senden eine Buchungsanfrage. Die Seite zeigt die buchbaren Zimmer mit Kategorie, Ausstattung und Preis pro Nacht, ohne Daten anderer Gäste.",
+      "designed": true,
+      "publish": true,
+      "lists": [
+        {
+          "entity": "zimmer",
+          "columns": [
+            "zimmernummer",
+            "kategorie",
+            "anzahl_betten",
+            "max_personen",
+            "preis_pro_nacht",
+            "ausstattung",
+            "beschreibung",
+            "zimmer_foto"
+          ],
+          "filter": {
+            "mode": "all",
+            "conditions": [
+              {
+                "field": "verfuegbarkeit",
+                "op": "eq",
+                "value": "buchbar"
+              }
+            ]
+          },
+          "max_records": null
+        },
+        {
+          "entity": "zusatzleistungen",
+          "columns": [
+            "bezeichnung",
+            "beschreibung",
+            "preis",
+            "abrechnungsart"
+          ],
+          "filter": null,
+          "max_records": null
+        }
+      ],
+      "creates": [
+        {
+          "entity": "buchungen",
+          "fields": {
+            "gast_vorname": "user",
+            "gast_nachname": "user",
+            "gast_email": "user",
+            "gast_telefon": "user",
+            "strasse": "user",
+            "hausnummer": "user",
+            "plz": "user",
+            "ort": "user",
+            "anreise": "user",
+            "abreise": "user",
+            "anzahl_erwachsene": "user",
+            "anzahl_kinder": "user",
+            "zimmer": "picked",
+            "zusatzleistungen": "picked",
+            "wuensche": "user"
+          },
+          "fixed": {
+            "status": "angefragt"
+          },
+          "multiple": false,
+          "show_when": [],
+          "previews": [],
+          "derived": []
+        }
+      ],
+      "visitor_fields": [],
+      "page_sets": [],
+      "record_key": {},
+      "editable": {},
+      "edit_own": false,
+      "link_param": null,
+      "door_per_record": null,
+      "vote": null,
+      "entry": {
+        "entity": "buchungen",
+        "fields": [
+          {
+            "key": "gast_vorname",
+            "required": true
+          },
+          {
+            "key": "gast_nachname",
+            "required": true
+          },
+          {
+            "key": "gast_email",
+            "required": true
+          },
+          {
+            "key": "gast_telefon",
+            "required": false
+          },
+          {
+            "key": "strasse",
+            "required": false
+          },
+          {
+            "key": "hausnummer",
+            "required": false
+          },
+          {
+            "key": "plz",
+            "required": false
+          },
+          {
+            "key": "ort",
+            "required": false
+          },
+          {
+            "key": "anreise",
+            "required": true
+          },
+          {
+            "key": "abreise",
+            "required": true
+          },
+          {
+            "key": "anzahl_erwachsene",
+            "required": true
+          },
+          {
+            "key": "anzahl_kinder",
+            "required": false
+          },
+          {
+            "key": "zusatzleistungen",
+            "required": false
+          },
+          {
+            "key": "wuensche",
+            "required": false
+          }
+        ],
+        "linkRef": null,
+        "shownRef": "zimmer",
+        "subject": {
+          "entity": "zimmer",
+          "parentRef": null,
+          "mode": "all",
+          "conditions": [
+            {
+              "field": "verfuegbarkeit",
+              "value": "buchbar"
+            }
+          ],
+          "maxRecords": null,
+          "title": "zimmernummer",
+          "body": [
+            "kategorie",
+            "anzahl_betten",
+            "max_personen",
+            "preis_pro_nacht",
+            "beschreibung"
+          ],
+          "scopedByDoor": false
+        },
+        "keyField": null,
+        "deviceFields": [],
+        "entries": null,
+        "reads": {
+          "zimmer": [
+            "verfuegbarkeit"
+          ],
+          "zusatzleistungen": [
+            "bezeichnung"
+          ]
+        },
+        "unheld": [],
+        "systemFields": [],
+        "multiRef": {
+          "key": "zusatzleistungen",
+          "entity": "zusatzleistungen",
+          "title": "bezeichnung"
+        },
+        "parent": null,
+        "children": null,
+        "previews": [],
+        "overview": null,
+        "choices": [
+          {
+            "id": "booking",
+            "on": {
+              "part": "main",
+              "field": null
+            },
+            "source": {
+              "kind": "period",
+              "from": "anreise",
+              "to": "abreise",
+              "unit": "night"
+            },
+            "taken": {
+              "entity": "buchungen",
+              "per": "zimmer",
+              "keys": [],
+              "period": {
+                "from": "anreise",
+                "to": "abreise"
+              },
+              "free": {
+                "statusField": "status",
+                "freeKeys": [
+                  "storniert",
+                  "ausgecheckt"
+                ]
+              },
+              "skip": null
+            },
+            "max": {
+              "each": 1,
+              "stock": null,
+              "perSend": null
+            }
+          }
+        ]
+      },
+      "brief": "# Public page `zimmer-buchen`\nGäste wählen Anreise, Abreise und ein buchbares Zimmer, wählen Zusatzleistungen, tragen ihre Kontaktdaten und Gästezahl ein und senden eine Buchungsanfrage. Die Seite zeigt die buchbaren Zimmer mit Kategorie, Ausstattung und Preis pro Nacht, ohne Daten anderer Gäste.\n\n## Lists (declare exactly these in the surface)\n- `zimmer`: columns `zimmernummer`, `kategorie`, `anzahl_betten`, `max_personen`, `preis_pro_nacht`, `ausstattung`, `beschreibung`, `zimmer_foto`, filter {\"mode\": \"all\", \"conditions\": [{\"field\": \"verfuegbarkeit\", \"op\": \"eq\", \"value\": \"buchbar\"}]}\n- `zusatzleistungen`: columns `bezeichnung`, `beschreibung`, `preis`, `abrechnungsart`\n\n## Creates (declare exactly these in the surface)\n- `buchungen`: visitor fields `gast_vorname`, `gast_nachname`, `gast_email`, `gast_telefon`, `strasse`, `hausnummer`, `plz`, `ort`, `anreise`, `abreise`, `anzahl_erwachsene`, `anzahl_kinder`, `zimmer`, `zusatzleistungen`, `wuensche`; preset_fields {\"status\": \"angefragt\"}\n\n## Availability — mechanical, write nothing for it\nA picker (`useRecordSearch`) never offers a record another record already takes (a booked slot) — the layer leaves it out. To SHOW booked periods, call `useOccupancy(port, '<entity>')` and hand `blocked` to AvailabilityRangePicker; the integration gives the page exactly that read (dates or the reference, never who booked). Never declare a list of bookings with names or contacts to work availability out yourself.\n\nPublish: never from here — every page starts as a draft; the owner publishes it under Verwaltung → Öffentliche Seiten after the build (the plan wishes it published)\n"
+    }
+  ],
+  "tools": [
+    {
+      "id": "buchung-status-setzen",
+      "purpose": "Setzt bei jeder neu angelegten Buchung ohne Status den Status „Angefragt“, damit auch im Team angelegte Buchungen einen Status haben. Die öffentliche Seite setzt den Status bereits fest; das Werkzeug schreibt nur, wenn das Statusfeld leer ist."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Zimmer und Zusatzleistungen verwalten",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Buchungen durchsuchen und filtern",
+      "feature": "search_filter"
+    },
+    {
+      "wish": "Buchungen je Status zählen",
+      "feature": "distribution_view"
+    }
+  ],
+  "ownership": {
+    "buchungen": {
+      "status": "tool:buchung-status-setzen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Offene Anfragen mit Status Angefragt",
+      "Anreisen heute und in den nächsten Tagen",
+      "Abreisen heute",
+      "Aktuell eingecheckte Gäste",
+      "Zimmer, die buchbar sind"
+    ],
+    "hints": [
+      "Buchungen nach Status gruppieren",
+      "Anreise und Abreise gut sichtbar zeigen"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

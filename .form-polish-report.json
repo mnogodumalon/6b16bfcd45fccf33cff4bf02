@@ -1,0 +1,32 @@
+{
+  "entities": {
+    "Zimmer": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "verfuegbarkeit"
+      ],
+      "computed_keys": [],
+      "reason": "Zimmer ist reiner Stammdatensatz ohne Datumspaar oder applookup, daher keine Formel; Etage darf negativ sein (Untergeschoss)."
+    },
+    "Zusatzleistungen": {
+      "placeholders_set": 3,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne Datumspaar oder Mengenfeld, daher keine Formel; Abrechnungsart hat keinen eindeutigen Startstatus und bekommt keinen Standardwert."
+    },
+    "Buchungen": {
+      "placeholders_set": 14,
+      "defaults_keys": [
+        "anreise",
+        "abreise",
+        "anzahl_erwachsene",
+        "anzahl_kinder"
+      ],
+      "computed_keys": [
+        "_buchung_dauer_naechte",
+        "_buchung_gesamtpreis"
+      ],
+      "reason": "Nächte aus Anreise/Abreise und Gesamtpreis als Nächte mal Zimmerpreis pro Nacht; Zusatzleistungen sind mehrfach und daher nicht berechenbar."
+    }
+  }
+}

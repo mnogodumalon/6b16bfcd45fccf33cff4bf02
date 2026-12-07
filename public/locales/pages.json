@@ -1,0 +1,30 @@
+{
+  "pages": {
+    "en": {
+      "Ablauf geöffnet": "Process opened",
+      "Abreisen heute": "Departures today",
+      "Aktuell sind keine Gäste eingecheckt.": "No guests are currently checked in.",
+      "Anfrage ansehen": "View request",
+      "Anreisen heute": "Arrivals today",
+      "Anreisen — nächste 7 Tage": "Arrivals — next 7 days",
+      "Auschecken": "Check out",
+      "Bestätigen": "Confirm",
+      "Dieser Statuswechsel ist hier nicht möglich — bitte die Buchung öffnen.": "This status change is not possible here — please open the booking.",
+      "Einchecken": "Check in",
+      "Heute keine Abreise — {0} Gäste im Haus.": "No departures today — {0} guests in house.",
+      "Heute reisen ab: {0}.": "Departing today: {0}.",
+      "Heute reisen an: {0}.": "Arriving today: {0}.",
+      "Im Haus": "In house",
+      "Im Haus: {0}.": "In house: {0}.",
+      "Kein Zimmer": "No room",
+      "Keine bestätigten Anreisen in den nächsten 7 Tagen.": "No confirmed arrivals in the next 7 days.",
+      "Neue Buchung": "New booking",
+      "Ohne Namen": "Unnamed",
+      "Ruhiger Tag — keine offenen Vorgänge.": "Quiet day — no open items.",
+      "Zimmer buchbar": "Rooms available",
+      "offen — zuerst: {0}, Anreise {1}.": "pending — first: {0}, arrival {1}.",
+      "{0} wartet auf Bestätigung.": "{0} awaiting confirmation."
+    }
+  },
+  "v": 1
+}
