@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "pages": [
+    {
+      "slug": "zimmer-buchen",
+      "component": "designed/ZimmerBuchen",
+      "title": "Zimmer buchen",
+      "endpoints": [
+        {
+          "entity": "zimmer",
+          "op": "list",
+          "fields": [
+            "zimmernummer",
+            "kategorie",
+            "anzahl_betten",
+            "max_personen",
+            "preis_pro_nacht",
+            "ausstattung",
+            "beschreibung",
+            "zimmer_foto",
+            "verfuegbarkeit"
+          ],
+          "scope": "r.v_verfuegbarkeit == 'buchbar'",
+          "scope_description": "Verfügbarkeit ist „Buchbar“"
+        },
+        {
+          "entity": "zusatzleistungen",
+          "op": "list",
+          "fields": [
+            "bezeichnung",
+            "beschreibung",
+            "preis",
+            "abrechnungsart"
+          ]
+        },
+        {
+          "entity": "buchungen",
+          "op": "list",
+          "fields": [
+            "anreise",
+            "abreise",
+            "zimmer",
+            "status"
+          ],
+          "purpose": "availability",
+          "availability_fields": [
+            "anreise",
+            "abreise",
+            "zimmer",
+            "status"
+          ],
+          "max_records": 500
+        },
+        {
+          "entity": "buchungen",
+          "op": "create",
+          "fields": [
+            "gast_vorname",
+            "gast_nachname",
+            "gast_email",
+            "gast_telefon",
+            "strasse",
+            "hausnummer",
+            "plz",
+            "ort",
+            "anreise",
+            "abreise",
+            "anzahl_erwachsene",
+            "anzahl_kinder",
+            "zimmer",
+            "zusatzleistungen",
+            "wuensche"
+          ],
+          "preset_fields": {
+            "status": "angefragt"
+          }
+        }
+      ]
+    }
+  ]
+}
